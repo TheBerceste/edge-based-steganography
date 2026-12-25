@@ -12,9 +12,9 @@ Görüntülerin düz (homojen) bölgeleri yerine insan gözünün değişiklikle
 ## Proje Yol Haritası
 
 - [x] **H1 – Kenar Maskeleme ve Kapasite Analizi:** Gauss filtreleme, Sobel & Canny kenar tespiti ve 10 farklı test görüntüsü üzerinde dinamik kapasite hesabı.
-- [ ] **H2 – Dinamik LSB Veri Gizleme ve Çözme:** Sadece Canny kenar piksellerine veri gömen `encode` ve kayıpsız geri okuyan `decode` modülleri.
-- [ ] **H3 – Bozulma ve Kalite Analizi:** PSNR, SSIM, Histogram karşılaştırmaları ve gürültü (Gauss / Tuz-Biber) dayanıklılık testleri.
-- [ ] **H4 – Karşılaştırma ve Arayüz:** Klasik LSB ile performans kıyaslaması ve kullanıcı dostu CLI/arayüz entegrasyonu.
+- [x] **H2 – Dinamik LSB Veri Gizleme ve Çözme:** Sadece Canny kenar piksellerine veri gömen `encode` ve kayıpsız geri okuyan `decode` modülleri.
+- [x] **H3 – Bozulma ve Kalite Analizi:** PSNR, SSIM, Histogram karşılaştırmaları ve gürültü (Gauss / Tuz-Biber) dayanıklılık testleri.
+- [x] **H4 – Karşılaştırma ve Arayüz:** Klasik LSB ile performans kıyaslaması ve kullanıcı dostu CLI/arayüz entegrasyonu.
 
 ---
 
