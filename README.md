@@ -1,4 +1,4 @@
-# Edge-Based Dynamic Image Steganography
+﻿# Edge-Based Dynamic Image Steganography
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-green?logo=opencv&logoColor=white)
@@ -43,6 +43,52 @@ Her kenar pikseline 1 bit veri gizleneceği varsayımıyla (1 karakter = 8 bit) 
 
 ---
 
+## Dinamik LSB Encode / Decode Doğrulaması (H2)
+
+LSB değişikliğinin çözme aşamasında kenar maskesini kaydırmasını önlemek için Canny maskesi **`img & 0xFE`** (en anlamsız bitleri sıfırlanmış görüntü) üzerinden üretilmektedir. Türkçe karakter destekli (UTF-8) 120 baytlık test mesajı (`<<<END>>>` sonlandırma işaretiyle toplam **1032 bit**), 10 test görüntüsünün tamamına kayıpsız PNG formatında gömülmüş ve **10/10 (%100)** doğrulukla geri okunmuştur:
+
+| Dosya | Kenar Pikseli | Gömülen Bit | Kapasite Kullanımı (%) | Decode Doğrulaması |
+| :--- | :---: | :---: | :---: | :---: |
+| `image1.jpg` | 151.661 | 1032 | 0.68% | BAŞARILI (%100) |
+| `image2.jpg` | 19.753 | 1032 | 5.22% | BAŞARILI (%100) |
+| `image3.jpg` | 19.650 | 1032 | 5.25% | BAŞARILI (%100) |
+| `image4.jpg` | 3.708 | 1032 | 27.83% | BAŞARILI (%100) |
+| `image5.jpg` | 15.994 | 1032 | 6.45% | BAŞARILI (%100) |
+| `image6.jpg` | 16.056 | 1032 | 6.43% | BAŞARILI (%100) |
+| `image7.jpg` | 11.790 | 1032 | 8.75% | BAŞARILI (%100) |
+| `image8.jpg` | 13.288 | 1032 | 7.77% | BAŞARILI (%100) |
+| `image9.jpg` | 8.289 | 1032 | 12.45% | BAŞARILI (%100) |
+| `image10.jpg` | 20.098 | 1032 | 5.13% | BAŞARILI (%100) |
+
+---
+
+## Kalite Analizi (PSNR, SSIM, Histogram) ve Klasik LSB Karşılaştırması (H3 & H4)
+
+![Histogram ve Piksel Fark Haritası](outputs/h3_histogram_ve_fark.png)
+
+10 test görüntüsünde **Kenar Tabanlı Dinamik LSB** ile **Klasik Sıralı LSB** yöntemlerinin karşılaştırma sonuçları:
+
+| Dosya | Kenar PSNR (dB) | Kenar SSIM | Klasik PSNR (dB) | Klasik SSIM |
+| :--- | :---: | :---: | :---: | :---: |
+| `image1.jpg` | 86.16 | 1.000000 | 86.26 | 1.000000 |
+| `image2.jpg` | 79.79 | 1.000000 | 79.64 | 0.999999 |
+| `image3.jpg` | 79.87 | 1.000000 | 79.66 | 1.000000 |
+| `image4.jpg` | 85.51 | 1.000000 | 85.35 | 1.000000 |
+| `image5.jpg` | 84.90 | 1.000000 | 84.92 | 1.000000 |
+| `image6.jpg` | 84.28 | 1.000000 | 83.89 | 1.000000 |
+| `image7.jpg` | 83.97 | 1.000000 | 83.98 | 1.000000 |
+| `image8.jpg` | 84.92 | 1.000000 | 84.92 | 1.000000 |
+| `image9.jpg` | 82.98 | 1.000000 | 83.22 | 1.000000 |
+| `image10.jpg` | 85.88 | 1.000000 | 85.88 | 1.000000 |
+
+### Gürültü Dayanıklılık Testleri (`image1_stego.png`)
+- **Gauss Gürültüsü ($\sigma = 2$):** BOZULDU *(Maske / Delimiter Kaybı)*
+- **Tuz-Biber Gürültüsü (%1):** BOZULDU *(Maske / Delimiter Kaybı)*
+
+*Not:* Elde edilen **79.79–86.16 dB PSNR** ve **1.000000 SSIM** değerleri görsel kalitenin neredeyse kayıpsız korunduğunu, fark haritası ise değişikliğin klasik LSB'deki gibi düz bölgelerde toplanmak yerine yüksek dokulu kenarlara dağıldığını göstermektedir. Gürültü testleri ise uzamsal alan (LSB) yöntemlerinin piksel bozulmalarına karşı doğal hassasiyetini doğrulamaktadır.
+
+---
+
 ## Kurulum ve Çalıştırma
 
 ### 1. Repoyu Klonlayın
@@ -58,9 +104,20 @@ venv\Scripts\activate
 python -m pip install opencv-python numpy matplotlib
 ```
 
-### 3. Kenar Tespiti ve Kapasite Analizini Çalıştırın
+### 3. Kenar Tespiti ve Kapasite Analizini Çalıştırın (H1)
 ```powershell
 python h1.py
+```
+
+### 4. Dinamik LSB Encode/Decode ve Kalite Analizlerini Çalıştırın (H2 & H3)
+```powershell
+python h2.py
+python h3.py
+```
+
+### 5. Etkileşimli CLI Prototipini Başlatın (H4)
+```powershell
+python main.py
 ```
 
 ---
@@ -69,9 +126,15 @@ python h1.py
 
 ```text
 edge-based-steganography/
-├── images/                  # Test görüntüleri
-├── outputs/                 # Canny kenar maskeleri ve karşılaştırma grafiği
-├── h1.py                    # H1: Gauss, Sobel, Canny ve kapasite analizi
+├── images/                          # Test görüntüleri
+├── outputs/
+│   ├── rapor_karsilastirma.png      # H1: Sobel & Canny karşılaştırma grafiği
+│   ├── h3_histogram_ve_fark.png     # H3: Histogram ve piksel fark haritası
+│   └── stego/                       # H2: Kayıpsız PNG stego-görüntüler
+├── h1.py                            # H1: Gauss, Sobel, Canny ve kapasite analizi
+├── h2.py                            # H2: img & 0xFE tutarlı dinamik LSB encode/decode
+├── h3.py                            # H3-H4: PSNR, SSIM, histogram, klasik LSB ve gürültü testi
+├── main.py                          # H4: Etkileşimli CLI prototipi
 ├── .gitignore
 └── README.md
 ```
